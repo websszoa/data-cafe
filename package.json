@@ -1,0 +1,13 @@
+{
+  "name": "data-cafe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync:sbuckzoa": "node scripts/sync-images.mjs sbuckzoa",
+    "sync:cafezoa": "node scripts/sync-images.mjs cafezoa"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "wrangler": "^4.172.1"
+  }
+}
