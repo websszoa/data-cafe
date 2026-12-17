@@ -14,9 +14,9 @@ export const services = {
     detailsJson: 'data/sbuckzoa/sbuck-details.json',
   },
   cafezoa: {
-    accountId: 'c01b0bb102c537977d947cc17a893d28', // webstoryboy
-    bucket: 'cafezoa-images', // TODO: 버킷 아직 없음
-    publicUrl: null, // TODO: 카페조아 도메인 연결 후 입력 (예: 'https://img.cafezoa.com')
+    accountId: '386be5656e26aef42114bd03b3560f0c', // Richclub9
+    bucket: 'cafezoa-images',
+    publicUrl: 'https://img.cafezoa.com',
     originalDir: 'images/cafezoa/original',
     webpDir: 'images/cafezoa/webp',
     detailsJson: 'data/cafezoa/cafe-details.json',
