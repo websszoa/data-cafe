@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "sync:sbuckzoa": "node scripts/sync-images.mjs sbuckzoa",
-    "sync:cafezoa": "node scripts/sync-images.mjs cafezoa"
+    "sync:cafezoa": "node scripts/sync-images.mjs cafezoa",
+    "sync:runzoa": "node scripts/sync-images.mjs runzoa"
   },
   "devDependencies": {
     "sharp": "^0.35.6",

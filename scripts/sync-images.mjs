@@ -1,4 +1,4 @@
-// 원본 이미지 → webp 변환 → R2 업로드 → details JSON의 images 갱신
+// 원본 이미지 → webp 변환 → R2 업로드 → details JSON의 images 갱신 (detailsJson이 있는 서비스만)
 // 사용법: node scripts/sync-images.mjs <서비스> [--dry-run] [--force-upload]
 //   --dry-run       변환/업로드/JSON 수정 없이 할 일만 출력
 //   --force-upload  R2에 이미 있어도 전부 다시 업로드
@@ -22,8 +22,10 @@ if (!cfg.publicUrl) fail(`${name}: publicUrl이 설정되지 않았어요. R2 �
 const abs = (p) => path.join(ROOT, p);
 const originalDir = abs(cfg.originalDir);
 const webpDir = abs(cfg.webpDir);
-const jsonPath = abs(cfg.detailsJson);
+const jsonPath = cfg.detailsJson ? abs(cfg.detailsJson) : null;
 const NAME_RE = /^(.+)-(\d+)$/; // <매장ID>-<번호>
+// JSON을 갱신하는 서비스만 이름 규칙을 지켜야 해요 (runzoa는 아무 이름이나 OK)
+const nameOk = (f) => !jsonPath || NAME_RE.test(stem(f));
 
 if (!fs.existsSync(originalDir)) fail(`원본 폴더가 없어요: ${cfg.originalDir}`);
 fs.mkdirSync(webpDir, { recursive: true });
@@ -32,11 +34,11 @@ console.log(`\n▶ ${name}${DRY ? '  (dry-run)' : ''}`);
 
 // 1. 변환: webp가 없거나 원본보다 오래된 것만
 const originals = fs.readdirSync(originalDir).filter((f) => /\.(jpe?g|png)$/i.test(f));
-const badNames = originals.filter((f) => !NAME_RE.test(stem(f)));
+const badNames = originals.filter((f) => !nameOk(f));
 if (badNames.length) console.warn(`⚠ 파일 이름 규칙(<매장ID>-<번호>)에 안 맞아 건너뜀: ${badNames.join(', ')}`);
 
 const toConvert = originals.filter((f) => {
-  if (!NAME_RE.test(stem(f))) return false;
+  if (!nameOk(f)) return false;
   const out = path.join(webpDir, stem(f) + '.webp');
   return !fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(path.join(originalDir, f)).mtimeMs;
 });
@@ -45,7 +47,11 @@ console.log(`1) 변환: 원본 ${originals.length}장 중 ${toConvert.length}장
 const converted = [];
 for (const f of toConvert) {
   const out = path.join(webpDir, stem(f) + '.webp');
-  if (!DRY) await sharp(path.join(originalDir, f)).rotate().webp({ quality: WEBP_QUALITY, effort: 6 }).toFile(out);
+  if (!DRY) {
+    let img = sharp(path.join(originalDir, f)).rotate();
+    if (cfg.resize) img = img.resize(cfg.resize.width, cfg.resize.height, { fit: 'cover' });
+    await img.webp({ quality: WEBP_QUALITY, effort: 6 }).toFile(out);
+  }
   converted.push(path.basename(out));
   console.log(`   ${f} → ${path.basename(out)}`);
 }
@@ -67,7 +73,14 @@ if (!DRY) {
   });
 } else toUpload.forEach((f) => console.log(`   ${f}`));
 
-// 3. JSON images 갱신 (업로드 실패한 파일은 제외)
+// 3. JSON images 갱신 (업로드 실패한 파일은 제외) — detailsJson이 없는 서비스(runzoa)는 여기서 끝
+if (!jsonPath) {
+  console.log('3) JSON: 이 서비스는 JSON을 갱신하지 않아요');
+  console.log('\n── 요약');
+  console.log(`   변환 ${converted.length} · 업로드 ${toUpload.length - failed.length} · 실패 ${failed.length}`);
+  if (failed.length) console.warn(`   ✗ 업로드 실패: ${failed.join(', ')} — 다시 실행하면 재시도해요`);
+  process.exit(failed.length ? 1 : 0);
+}
 const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 const byStore = {};
 for (const f of webps.filter((f) => !failed.includes(f))) {

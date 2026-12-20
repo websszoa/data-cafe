@@ -45,3 +45,56 @@
 | 60~74점 | 아이 가능 | 아이와 함께 이용할 수 있지만 편의시설은 다소 부족한 곳
 | 40~59점 | 아이 불편 | 공간이 좁거나 편의시설이 부족해 아이와 머물기 불편한 곳
 | 0~39점 | 아이 어려움 | 아이 동반 이용이 제한되거나 이용하기 어려운 곳
+
+---
+
+## 이미지 변환 · 업로드
+
+원본 이미지를 `original/` 폴더에 넣고 명령어 하나만 실행하면 아래 순서로 자동 처리돼요.
+
+1. 원본(jpg/png) → webp 변환 (새로 추가됐거나 바뀐 파일만)
+2. Cloudflare R2에 업로드 (R2에 없거나 크기가 다른 파일만)
+3. details JSON의 `images` 갱신 (스벅조아·카페조아만)
+
+### 명령어
+
+| 서비스   | 명령어                  | 원본 폴더                  | R2 버킷 / 주소                               |
+| -------- | ----------------------- | -------------------------- | -------------------------------------------- |
+| 스벅조아 | `npm run sync:sbuckzoa` | `images/sbuckzoa/original` | `sbuckzoa-images` / https://img.sbuckzoa.com |
+| 카페조아 | `npm run sync:cafezoa`  | `images/cafezoa/original`  | `cafezoa-images` / https://img.cafezoa.com   |
+| 런조아   | `npm run sync:runzoa`   | `images/runzoa/original`   | `runzoa-images` / https://img.runzoa.com     |
+
+npm run sync:sbuckzoa # 스벅조아
+npm run sync:cafezoa # 카페조아
+npm run sync:runzoa # 런조아
+
+### 옵션
+
+```bash
+# 미리보기: 변환·업로드·JSON 수정 없이 할 일만 출력
+npm run sync:cafezoa -- --dry-run
+
+# 강제 업로드: R2에 이미 있어도 전부 다시 업로드
+npm run sync:cafezoa -- --force-upload
+```
+
+npm 스크립트에 옵션을 넘길 때는 앞에 `--`를 꼭 붙여야 해요.
+
+### 파일 이름 규칙
+
+| 서비스   | 규칙                                                           | 예시                       |
+| -------- | -------------------------------------------------------------- | -------------------------- |
+| 스벅조아 | `<매장ID>-<번호>.jpg`                                          | `3733-01.jpg`              |
+| 카페조아 | `<카페slug>-<번호>.jpg`                                        | `dirty-trunk-paju-01.jpg`  |
+| 런조아   | `<대회slug>.jpg` (포스터), `<대회slug>-<번호>.jpg` (대회 사진) | `315-marathon-2027-01.jpg` |
+
+- 스벅조아·카페조아는 이름 규칙에 맞지 않는 파일은 건너뛰어요. 매장ID·slug는 details JSON의 키와 같아야 `images`에 들어가요.
+- 런조아는 JSON을 건드리지 않고, 960×1280 포스터 크기로 잘라서 올려요.
+- `original/` 폴더는 git에 올라가지 않아요 (`.gitignore`). webp만 커밋돼요.
+
+### 처음 한 번만
+
+```bash
+npm install          # sharp, wrangler 설치
+npx wrangler login   # Cloudflare 로그인 (스벅조아·런조아: webstoryboy, 카페조아: Richclub9 계정 권한 필요)
+```
