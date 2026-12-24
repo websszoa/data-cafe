@@ -1,12 +1,17 @@
 {
-  "dirty-trunk-paju": {
-    "2026-09": {
-      "naver": [4.28, 31000],
-      "google": [3.9, 5400]
-    },
-    "2026-11": {
-      "naver": [4.3, 31416],
-      "google": [3.9, 5418]
+  "kind": "Korea Cafes Ratings",
+  "date": "2026-12-22",
+  "count": 1,
+  "item": {
+    "dirty-trunk-paju": {
+      "2026-09": {
+        "naver": [4.28, 31000],
+        "google": [3.9, 5400]
+      },
+      "2026-11": {
+        "naver": [4.3, 31416],
+        "google": [3.9, 5418]
+      }
     }
   }
 }

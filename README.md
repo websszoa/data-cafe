@@ -17,8 +17,8 @@
 ### 3. 주차 점수별 등급
 
 | 90~100점 | 주차 최적 | 주말에도 걱정 없이 넉넉하게 주차할 수 있는 곳 | 무료 | 200대 이상
-| 75~89점 | 주차 편리 | 전용 주차장이 있어 편하게 주차할 수 있는 곳 | 무료 | 50석 이상
-| 60~74점 | 주차 가능 | 주차 공간이 있어 무난하게 이용할 수 있는 곳 | 유료 | 50석 이하
+| 75~89점 | 주차 편리 | 전용 주차장이 있어 편하게 주차할 수 있는 곳 | 무료 | 50대 이상
+| 60~74점 | 주차 가능 | 주차 공간이 있어 무난하게 이용할 수 있는 곳 | 유료 | 50대 이하
 | 40~59점 | 주차 불편 | 공간이 좁거나 인근 주차장을 써야 하는 곳 |
 | 0~39점 | 주차 불가 | 주차가 거의 안 돼 대중교통이 나은 곳 | 주차장 없음
 
@@ -48,53 +48,44 @@
 
 ---
 
-## 이미지 변환 · 업로드
+### 데이터 현황 (2026-12-24 기준)
 
-원본 이미지를 `original/` 폴더에 넣고 명령어 하나만 실행하면 아래 순서로 자동 처리돼요.
-
-1. 원본(jpg/png) → webp 변환 (새로 추가됐거나 바뀐 파일만)
-2. Cloudflare R2에 업로드 (R2에 없거나 크기가 다른 파일만)
-3. details JSON의 `images` 갱신 (스벅조아·카페조아만)
+- 스벅조아: 매장 36개 (basic 36 · details 36 · ratings 1 · reviews 0)
+- 카페조아: 카페 36개 (basic 36 · details 36 · ratings 1 · reviews 1)
 
 ### 명령어
-
-| 서비스   | 명령어                  | 원본 폴더                  | R2 버킷 / 주소                               |
-| -------- | ----------------------- | -------------------------- | -------------------------------------------- |
-| 스벅조아 | `npm run sync:sbuckzoa` | `images/sbuckzoa/original` | `sbuckzoa-images` / https://img.sbuckzoa.com |
-| 카페조아 | `npm run sync:cafezoa`  | `images/cafezoa/original`  | `cafezoa-images` / https://img.cafezoa.com   |
-| 런조아   | `npm run sync:runzoa`   | `images/runzoa/original`   | `runzoa-images` / https://img.runzoa.com     |
 
 npm run sync:sbuckzoa # 스벅조아
 npm run sync:cafezoa # 카페조아
 npm run sync:runzoa # 런조아
+npm run count # 이미지 없이 개수·날짜만 갱신
 
-### 옵션
+위 명령어를 실행하면 JSON 맨 위 count·date와 아래 데이터 현황이 자동으로 갱신돼요 (개수가 바뀐 파일만 날짜 변경)
 
-```bash
-# 미리보기: 변환·업로드·JSON 수정 없이 할 일만 출력
-npm run sync:cafezoa -- --dry-run
+---
 
-# 강제 업로드: R2에 이미 있어도 전부 다시 업로드
-npm run sync:cafezoa -- --force-upload
-```
+### API 주소
 
-npm 스크립트에 옵션을 넘길 때는 앞에 `--`를 꼭 붙여야 해요.
+기본 주소: https://raw.githubusercontent.com/websszoa/data-cafe/main/data
 
-### 파일 이름 규칙
+스벅조아
 
-| 서비스   | 규칙                                                           | 예시                       |
-| -------- | -------------------------------------------------------------- | -------------------------- |
-| 스벅조아 | `<매장ID>-<번호>.jpg`                                          | `3733-01.jpg`              |
-| 카페조아 | `<카페slug>-<번호>.jpg`                                        | `dirty-trunk-paju-01.jpg`  |
-| 런조아   | `<대회slug>.jpg` (포스터), `<대회slug>-<번호>.jpg` (대회 사진) | `315-marathon-2027-01.jpg` |
+- 기본 정보: https://raw.githubusercontent.com/websszoa/data-cafe/main/data/sbuckzoa/sbuck-basic.json
+- 상세 정보: https://raw.githubusercontent.com/websszoa/data-cafe/main/data/sbuckzoa/sbuck-details.json
+- 평점: https://raw.githubusercontent.com/websszoa/data-cafe/main/data/sbuckzoa/sbuck-ratings.json
+- 리뷰: https://raw.githubusercontent.com/websszoa/data-cafe/main/data/sbuckzoa/sbuck-reviews.json
 
-- 스벅조아·카페조아는 이름 규칙에 맞지 않는 파일은 건너뛰어요. 매장ID·slug는 details JSON의 키와 같아야 `images`에 들어가요.
-- 런조아는 JSON을 건드리지 않고, 960×1280 포스터 크기로 잘라서 올려요.
-- `original/` 폴더는 git에 올라가지 않아요 (`.gitignore`). webp만 커밋돼요.
+카페조아
 
-### 처음 한 번만
+- 기본 정보: https://raw.githubusercontent.com/websszoa/data-cafe/main/data/cafezoa/cafe-basic.json
+- 상세 정보: https://raw.githubusercontent.com/websszoa/data-cafe/main/data/cafezoa/cafe-details.json
+- 평점: https://raw.githubusercontent.com/websszoa/data-cafe/main/data/cafezoa/cafe-ratings.json
+- 리뷰: https://raw.githubusercontent.com/websszoa/data-cafe/main/data/cafezoa/cafe-reviews.json
 
-```bash
-npm install          # sharp, wrangler 설치
-npx wrangler login   # Cloudflare 로그인 (스벅조아·런조아: webstoryboy, 카페조아: Richclub9 계정 권한 필요)
-```
+JSON 구조 (2026-12-22부터)
+
+- 맨 위: kind(종류), date(갱신일), count(개수)
+- 실제 데이터: item 안에 매장번호/슬러그를 키로 저장
+- 예) 스벅 매장: data.item["4883"] / 카페: data.item["dirty-trunk-paju"]
+- 전체 목록: Object.entries(data.item)
+- 커밋·푸시해야 API 주소에 반영됨

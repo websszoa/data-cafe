@@ -7,6 +7,8 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import sharp from 'sharp';
 import { services, WEBP_QUALITY, CACHE_CONTROL } from './sync.config.mjs';
+import { syncMarathonImages } from './runzoa-marathon-images.mjs';
+import { updateCounts } from './update-counts.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const UPLOAD_CONCURRENCY = 6;
@@ -75,13 +77,28 @@ if (!DRY) {
 
 // 3. JSON images 갱신 (업로드 실패한 파일은 제외) — detailsJson이 없는 서비스(runzoa)는 여기서 끝
 if (!jsonPath) {
-  console.log('3) JSON: 이 서비스는 JSON을 갱신하지 않아요');
+  // runzoa: runzoa.com 대회 데이터의 images를 맞춰요 (R2에 있는 파일 + 이번에 올린 파일, 실패한 파일 제외)
+  let marathon = null;
+  if (cfg.marathonDataDir) {
+    const onR2 = webps.filter((f) => !failed.includes(f));
+    marathon = syncMarathonImages(abs(cfg.marathonDataDir), onR2, cfg.publicUrl, DRY);
+    console.log(`3) JSON(runzoa.com): ${marathon.changed.length ? '' : '변경 없음'}`);
+    marathon.changed.forEach((c) => console.log(`   ${c}`));
+  } else console.log('3) JSON: 이 서비스는 JSON을 갱신하지 않아요');
   console.log('\n── 요약');
-  console.log(`   변환 ${converted.length} · 업로드 ${toUpload.length - failed.length} · 실패 ${failed.length}`);
+  console.log(`   변환 ${converted.length} · 업로드 ${toUpload.length - failed.length} · 실패 ${failed.length}` +
+    (marathon ? ` · 대회 images 변경 ${marathon.changed.length}` : ''));
   if (failed.length) console.warn(`   ✗ 업로드 실패: ${failed.join(', ')} — 다시 실행하면 재시도해요`);
+  if (marathon?.noImage.length) console.warn(`   ⚠ 이미지가 없는 대회 ${marathon.noImage.length}개: ${marathon.noImage.join(', ')}`);
+  if (marathon?.changed.length && !DRY) console.log('   → runzoa.com 저장소에서 data/marathons_*.json을 커밋·배포하면 사이트에 반영돼요');
+  printCounts(updateCounts({ dry: DRY }));
   process.exit(failed.length ? 1 : 0);
 }
-const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+const rawJson = fs.readFileSync(jsonPath, 'utf8');
+const file = JSON.parse(rawJson);
+// JS는 숫자 키("4289")를 자동으로 번호순 정렬해서, 파일에 적힌 순서(추가한 순서)를 따로 기억해 둬요
+const itemOrder = [...rawJson.matchAll(/^    "([^"]+)": \{/gm)].map((m) => m[1]);
+const data = file.item ?? file; // { kind, date, count, item: { id: {...} } }
 const byStore = {};
 for (const f of webps.filter((f) => !failed.includes(f))) {
   const [, id, num] = stem(f).match(NAME_RE);
@@ -99,7 +116,7 @@ for (const [id, store] of Object.entries(data)) {
 const orphanIds = Object.keys(byStore).filter((id) => !(id in data));
 const emptyIds = Object.keys(data).filter((id) => !byStore[id]);
 
-if (changedStores.length && !DRY) fs.writeFileSync(jsonPath, JSON.stringify(data, null, 2) + '\n');
+if (changedStores.length && !DRY) fs.writeFileSync(jsonPath, stringifyInOrder(file, itemOrder));
 console.log(`3) JSON: ${changedStores.length ? changedStores.join(', ') : '변경 없음'}`);
 
 // 요약
@@ -108,9 +125,25 @@ console.log(`   변환 ${converted.length} · 업로드 ${toUpload.length - fail
 if (failed.length) console.warn(`   ✗ 업로드 실패: ${failed.join(', ')} — 다시 실행하면 재시도해요`);
 if (orphanIds.length) console.warn(`   ⚠ JSON에 없는 매장의 이미지: ${orphanIds.join(', ')}`);
 if (emptyIds.length) console.warn(`   ⚠ 이미지가 없는 매장: ${emptyIds.join(', ')}`);
+printCounts(updateCounts({ dry: DRY, touched: changedStores.length ? [jsonPath] : [] }));
 if (failed.length) process.exitCode = 1;
 
 // ── helpers
+function printCounts(changes) {
+  console.log(`   개수·날짜${DRY ? ' (dry-run)' : ''}: ${changes.length ? '' : '변경 없음'}`);
+  changes.forEach((c) => console.log(`     ${c}`));
+}
+// { kind, date, count, item } 형식을 item 키 순서를 지켜서 저장 (JSON.stringify(_, null, 2)와 같은 모양)
+function stringifyInOrder(file, order) {
+  if (!file.item) return JSON.stringify(file, null, 2) + '\n';
+  const keys = [...order.filter((k) => k in file.item), ...Object.keys(file.item).filter((k) => !order.includes(k))];
+  const ind = (s, n) => s.replace(/\n/g, '\n' + ' '.repeat(n));
+  const head = Object.entries(file).filter(([k]) => k !== 'item')
+    .map(([k, v]) => `  ${JSON.stringify(k)}: ${ind(JSON.stringify(v, null, 2), 2)}`);
+  const items = keys.map((k) => `    ${JSON.stringify(k)}: ${ind(JSON.stringify(file.item[k], null, 2), 4)}`);
+  const item = items.length ? `{\n${items.join(',\n')}\n  }` : '{}';
+  return `{\n${[...head, `  "item": ${item}`].join(',\n')}\n}\n`;
+}
 function stem(f) { return f.replace(/\.[^.]+$/, ''); }
 function fail(msg) { console.error(`✗ ${msg}`); process.exit(1); }
 

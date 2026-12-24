@@ -5,7 +5,8 @@
   "scripts": {
     "sync:sbuckzoa": "node scripts/sync-images.mjs sbuckzoa",
     "sync:cafezoa": "node scripts/sync-images.mjs cafezoa",
-    "sync:runzoa": "node scripts/sync-images.mjs runzoa"
+    "sync:runzoa": "node scripts/sync-images.mjs runzoa",
+    "count": "node scripts/update-counts.mjs"
   },
   "devDependencies": {
     "sharp": "^0.35.6",

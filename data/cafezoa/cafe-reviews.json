@@ -1,52 +1,57 @@
 {
-  "dirty-trunk-paju": {
-    "updated_at": "2026-10",
-    "good": [
-      {
-        "text": "높은 층고와 창고형 인테리어, 계절별 장식과 포토존이 인상적이라 사진을 찍고 공간을 구경하기 좋다는 의견이 많아요.",
-        "tags": ["인테리어", "포토존", "대형 카페"],
-        "source_ids": ["dirty-dining", "dirty-season"]
-      },
-      {
-        "text": "브런치와 베이커리, 음료 선택지가 다양해 식사와 카페를 한곳에서 해결하기 좋다는 평가가 있어요.",
-        "tags": ["브런치", "베이커리", "음료"],
-        "source_ids": ["dirty-dining", "dirty-visit"]
-      },
-      {
-        "text": "실내외 주차 공간과 좌석이 넉넉해 가족이나 모임 단위로 방문하기 편했다는 후기가 있어요.",
-        "tags": ["무료 주차", "모임", "넓은 좌석"],
-        "source_ids": ["dirty-visit", "dirty-season"]
-      }
-    ],
-    "bad": [
-      {
-        "text": "시그니처 음료와 일부 브런치 메뉴는 일반 카페보다 가격대가 높게 느껴질 수 있어요.",
-        "tags": ["가격"],
-        "source_ids": ["dirty-season"]
-      },
-      {
-        "text": "주말에는 방문객이 많고 음악과 대화 소리가 더해져 조용한 카페를 원하는 경우에는 아쉬울 수 있어요.",
-        "tags": ["혼잡", "소음", "주말"],
-        "source_ids": ["dirty-season", "dirty-dining"]
-      },
-      {
-        "text": "늦은 시간에는 인기 베이커리 종류가 많이 빠질 수 있어 원하는 메뉴 선택이 제한될 수 있어요.",
-        "tags": ["베이커리", "방문 시간"],
-        "source_ids": ["dirty-visit"]
-      }
-    ],
-    "sources": {
-      "dirty-dining": {
-        "label": "다이닝코드 방문자 후기",
-        "url": "https://www.diningcode.com/profile.php?rid=ssMoqX7LWuOR"
-      },
-      "dirty-visit": {
-        "label": "티스토리 · 주차와 메뉴 후기",
-        "url": "https://content2137.tistory.com/17?category=1251821"
-      },
-      "dirty-season": {
-        "label": "티스토리 · 시즌 방문 후기",
-        "url": "https://jini-rabbit.tistory.com/355"
+  "kind": "Korea Cafes Reviews",
+  "date": "2026-12-22",
+  "count": 1,
+  "item": {
+    "dirty-trunk-paju": {
+      "updated_at": "2026-10",
+      "good": [
+        {
+          "text": "높은 층고와 창고형 인테리어, 계절별 장식과 포토존이 인상적이라 사진을 찍고 공간을 구경하기 좋다는 의견이 많아요.",
+          "tags": ["인테리어", "포토존", "대형 카페"],
+          "source_ids": ["dirty-dining", "dirty-season"]
+        },
+        {
+          "text": "브런치와 베이커리, 음료 선택지가 다양해 식사와 카페를 한곳에서 해결하기 좋다는 평가가 있어요.",
+          "tags": ["브런치", "베이커리", "음료"],
+          "source_ids": ["dirty-dining", "dirty-visit"]
+        },
+        {
+          "text": "실내외 주차 공간과 좌석이 넉넉해 가족이나 모임 단위로 방문하기 편했다는 후기가 있어요.",
+          "tags": ["무료 주차", "모임", "넓은 좌석"],
+          "source_ids": ["dirty-visit", "dirty-season"]
+        }
+      ],
+      "bad": [
+        {
+          "text": "시그니처 음료와 일부 브런치 메뉴는 일반 카페보다 가격대가 높게 느껴질 수 있어요.",
+          "tags": ["가격"],
+          "source_ids": ["dirty-season"]
+        },
+        {
+          "text": "주말에는 방문객이 많고 음악과 대화 소리가 더해져 조용한 카페를 원하는 경우에는 아쉬울 수 있어요.",
+          "tags": ["혼잡", "소음", "주말"],
+          "source_ids": ["dirty-season", "dirty-dining"]
+        },
+        {
+          "text": "늦은 시간에는 인기 베이커리 종류가 많이 빠질 수 있어 원하는 메뉴 선택이 제한될 수 있어요.",
+          "tags": ["베이커리", "방문 시간"],
+          "source_ids": ["dirty-visit"]
+        }
+      ],
+      "sources": {
+        "dirty-dining": {
+          "label": "다이닝코드 방문자 후기",
+          "url": "https://www.diningcode.com/profile.php?rid=ssMoqX7LWuOR"
+        },
+        "dirty-visit": {
+          "label": "티스토리 · 주차와 메뉴 후기",
+          "url": "https://content2137.tistory.com/17?category=1251821"
+        },
+        "dirty-season": {
+          "label": "티스토리 · 시즌 방문 후기",
+          "url": "https://jini-rabbit.tistory.com/355"
+        }
       }
     }
   }

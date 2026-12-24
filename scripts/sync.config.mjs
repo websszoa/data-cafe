@@ -29,7 +29,8 @@ export const services = {
     publicUrl: 'https://img.runzoa.com',
     originalDir: 'images/runzoa/original',
     webpDir: 'images/runzoa/webp',
-    detailsJson: null, // 대회 데이터는 runzoa.com 저장소에 있어서 JSON은 건드리지 않아요
+    detailsJson: null, // 대회 데이터는 runzoa.com 저장소에 있어요 ↓
+    marathonDataDir: '../runzoa.com/data', // 업로드 후 marathons_연도.json의 images를 자동으로 맞춰요 (data-cafe 기준 경로)
     resize: { width: 960, height: 1280 }, // 포스터 크기 (runzoa.com과 같아요, 꽉 채워 자르기)
   },
 };
